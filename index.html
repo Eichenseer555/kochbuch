@@ -387,7 +387,7 @@ dock.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){tim
 
 /* ---------- Gemeinsamer Speicher (Wochenplan, Einkauf) ---------- */
 // Firebase Realtime Database. Leer = alles bleibt nur auf diesem Gerät.
-const DB=localStorage.getItem('kb-db')||'';
+const DB='https://kochbuch-d1d1f-default-rtdb.europe-west1.firebasedatabase.app';
 let S={plan:{},done:{},extra:{},cfg:{}};
 try{S={...S,...JSON.parse(localStorage.getItem('kb-state')||'{}')}}catch(e){}
 let code=localStorage.getItem('kb-code')||'',queue=[],online=false,es=null,synced=false,flushing=false;
