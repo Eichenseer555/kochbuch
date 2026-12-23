@@ -395,8 +395,10 @@ try{queue=JSON.parse(localStorage.getItem('kb-queue')||'[]')}catch(e){}
 const remote=()=>!!(DB&&code);
 const saveLocal=()=>{try{localStorage.setItem('kb-state',JSON.stringify(S));localStorage.setItem('kb-queue',JSON.stringify(queue))}catch(e){}};
 const fkey=s=>String(s).replace(/[.$#\[\]\/]/g,'_');
+const BAD=new Set(['__proto__','constructor','prototype']);
 function put(o,p,v){
- for(let i=0;i<p.length-1;i++){if(!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]]}
+ if(p.some(k=>BAD.has(k))||(p.length&&!['plan','done','extra','cfg'].includes(p[0])))return;
+ for(let i=0;i<p.length-1;i++){if(!Object.hasOwn(o,p[i])||!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]]}
  if(v==null)delete o[p[p.length-1]];else o[p[p.length-1]]=v}
 const url=p=>[DB,'spaces',code,...p].map((s,i)=>i?encodeURIComponent(s):s).join('/')+'.json';
 function set(p,v){put(S,p,v);if(remote()){queue.push([p,v]);flush()}saveLocal();refresh()}
@@ -415,10 +417,10 @@ function connect(){
   const p=d.path.split('/').filter(Boolean);
   if(ev.type==='put'&&!p.length){
    if(d.data==null&&!synced&&hasData()){queue.unshift([[],{plan:S.plan||{},extra:S.extra||{},done:S.done||{},cfg:S.cfg||{}}]);synced=true;online=true;saveLocal();flush();refresh();return}
-   S={plan:{},done:{},extra:{},cfg:{},...(d.data||{})}}
+   const D=d.data&&typeof d.data==='object'?d.data:{},o=k=>D[k]&&typeof D[k]==='object'?D[k]:{};S={plan:o('plan'),done:o('done'),extra:o('extra'),cfg:o('cfg')}}
   else if(ev.type==='put')put(S,p,d.data);
   else for(const[k,v]of Object.entries(d.data||{}))put(S,[...p,...k.split('/')],v);
-  for(const[qp,qv]of queue)qp.length?put(S,qp,qv):Object.assign(S,qv);
+  for(const[qp,qv]of queue)if(qp.length)put(S,qp,qv);
   synced=true;online=true;saveLocal();refresh()};
  es.addEventListener('put',on);es.addEventListener('patch',on);
  es.onopen=()=>flush();
@@ -443,7 +445,9 @@ const thisWeek=w=>dk(w)===dk(monday(new Date()));
 const weekNav=w=>`<div class="wk"><button class="rb" data-wk="-1" aria-label="Vorherige Woche">‹</button><div><b>${thisWeek(w)?'Diese Woche':thisWeek(addD(w,-7))?'Nächste Woche':'KW '+kw(w)}</b><span>${dshort(w)} – ${dshort(addD(w,6))}</span></div><button class="rb" data-wk="1" aria-label="Nächste Woche">›</button></div>${thisWeek(w)?'':'<button class="lnk" data-wk="0">Zur aktuellen Woche</button>'}`;
 
 /* ---------- Wochenplan ---------- */
-const defP=()=>S.cfg?.p||2;
+const toPort=v=>{const n=Math.round(Number(v));return n>=1&&n<=20?n:null};
+const defP=()=>toPort(S.cfg?.p)||2;
+const pOf=e=>toPort(e.p)||defP();
 const entries=k=>Object.entries(S.plan?.[k]||{}).filter(e=>e[1]&&typeof e[1]==='object').sort((a,b)=>(a[1].o||0)-(b[1].o||0));
 const recOf=e=>e.r&&recipes.find(x=>x.id===e.r);
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -457,7 +461,7 @@ function planView(){
  for(let i=0;i<7;i++){const d=addD(wk,i),k=dk(d),today=k===dk(new Date());
   h+=`<section class="day${today?' today':''}"><div class="dh"><b>${DAYS[i]}</b><span>${today?'Heute · ':''}${dshort(d)}</span></div>
   ${entries(k).map(([id,e])=>{const r=recOf(e);
-   return`<button class="ent${r?'':' note'}" data-e="${k}|${esc(id)}"><span class="et">${esc(r?r.title:e.t||'Gericht')}</span>${e.r?`<span class="ep">${e.p||defP()} Port.</span>`:''}</button>`}).join('')}
+   return`<button class="ent${r?'':' note'}" data-e="${k}|${esc(id)}"><span class="et">${esc(r?r.title:e.t||'Gericht')}</span>${e.r?`<span class="ep">${pOf(e)} Port.</span>`:''}</button>`}).join('')}
   <button class="add" data-add="${k}">+ Gericht</button></section>`}
  app.innerHTML=h+'</div></div>';
 }
@@ -492,11 +496,11 @@ function entSheet(k,id){let cur=k;
  openSheet({html:()=>{const x=e();if(!x)return shHead('Eintrag')+'<p class="note">Dieser Eintrag wurde entfernt.</p>';
   const r=recOf(x),w=monday(pk(cur));
   return`${shHead(esc(r?r.title:x.t||'Eintrag'))}
-  ${x.r?`<div class="sgrp"><span>Portionen</span><div class="step" style="display:inline-flex"><button data-ep="-1" aria-label="Weniger">−</button><b>${x.p||defP()}</b><button data-ep="1" aria-label="Mehr">+</button></div></div>`:''}
+  ${x.r?`<div class="sgrp"><span>Portionen</span><div class="step" style="display:inline-flex"><button data-ep="-1" aria-label="Weniger">−</button><b>${pOf(x)}</b><button data-ep="1" aria-label="Mehr">+</button></div></div>`:''}
   <div class="sgrp"><span>Tag ändern</span><div class="dbs">${DAYS.map((n,i)=>{const dd=dk(addD(w,i));return`<button class="dbt" data-mv="${dd}" aria-pressed="${dd===cur}"><b>${n}</b><span>${dshort(addD(w,i))}</span></button>`}).join('')}</div></div>
   <div class="sacts">${r?`<a class="btn pri" href="#r-${esc(r.id)}" data-close>Rezept öffnen</a>`:''}<button class="btn del" data-rm>Entfernen</button></div>`},
   click:ev=>{const x=e();if(!x)return;
-   const ep=ev.target.closest('[data-ep]');if(ep){set(['plan',cur,id,'p'],Math.max(1,Math.min(20,(x.p||defP())+ +ep.dataset.ep)));return}
+   const ep=ev.target.closest('[data-ep]');if(ep){set(['plan',cur,id,'p'],Math.max(1,Math.min(20,pOf(x)+ +ep.dataset.ep)));return}
    const mv=ev.target.closest('[data-mv]');if(mv&&mv.dataset.mv!==cur){const to=mv.dataset.mv;set(['plan',to,id],x);set(['plan',cur,id],null);cur=to;drawSheet();return}
    if(ev.target.closest('[data-rm]')){set(['plan',cur,id],null);closeSheet();toast('Entfernt')}}});
 }
@@ -524,7 +528,7 @@ let CAT={};
 const SECS=['Obst & Gemüse','Fleisch & Fisch','Kühlregal','Brot & Backwaren','Nudeln, Reis & Trockenware','Konserven & Soßen','Gewürze','Tiefkühl','Sonstiges'];
 function shopItems(w){const M=new Map();
  for(let i=0;i<7;i++)for(const[,e]of entries(dk(addD(w,i)))){const r=recOf(e);if(!r?.shop)continue;
-  const f=(e.p||defP())/(+r.serves||defP());
+  const f=pOf(e)/(+r.serves||defP());
   for(const[n,a]of r.shop){let m=M.get(n);if(!m)M.set(n,m={n,c:CAT[n]||{s:'Sonstiges',m:'x'},q:0,from:[]});
    if(a!=null)m.q+=a*f;if(!m.from.includes(r.title))m.from.push(r.title)}}
  return[...M.values()]}
@@ -591,8 +595,6 @@ app.addEventListener('submit',e=>{if(e.target.id!=='addx')return;e.preventDefaul
 function route(nav){
  const h=location.hash.slice(1);
  if(nav){closeCook();closeSheet()}
- const c=h.match(/^code=(.+)$/);
- if(c){const v=decodeURIComponent(c[1]).trim().toLowerCase();if(v.length>=12){code=v;localStorage.setItem('kb-code',code);connect()}history.replaceState(null,'','#plan');return route(true)}
  view=h.startsWith('r-')?'recipe':h==='plan'?'plan':h==='einkauf'?'shop':'list';
  document.body.classList.toggle('nos',view==='plan'||view==='shop');
  const tab=view==='plan'?'plan':view==='shop'?'shop':'rez';
