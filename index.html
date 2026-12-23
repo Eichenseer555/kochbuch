@@ -201,6 +201,19 @@ body.nos #search{display:none}
 .it .rm{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--mut);flex:none;margin:-6px 0}
 .slist{margin:0;padding:0}
 .pantry{font-size:13px;color:var(--mut);margin-top:22px}
+.mailbox{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 16px;padding:14px 16px;border-radius:16px;border:2px dashed #f3c6b8;background:#fff;text-align:left}
+.mailbox .mi{font-size:28px;line-height:1}
+.mailbox span{flex:1}
+.mailbox b{display:block;font-size:16px}
+.mailbox small{color:var(--mut);font-size:13px}
+.mailbox i{font-style:normal;background:var(--red);color:#fff;border-radius:12px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 7px}
+.ph{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.ph span{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--tint)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:#fffe;color:var(--redd);font-size:13px}
+.phadd{width:76px;height:76px;margin:0;border-radius:10px;border:1.5px dashed #e8cdb9;display:grid;place-items:center;color:var(--redd);font-weight:600;font-size:14px;cursor:pointer;text-align:center}
+.mbi{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mbi span{flex:1}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;border-radius:20px;padding:10px 18px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 30px);text-align:center}
 #toast.on{opacity:1}
 </style>
@@ -292,6 +305,8 @@ function listView(){
   h+=loaded?`<div class="empty"><h2>Noch keine Rezepte</h2><p>Hier erscheinen bald eure Lieblingsrezepte.</p></div>`
    :`<p class="note" style="padding:30px 0">${loadErr?esc(loadErr):'Rezepte werden geladen …'}</p>`;
  }else{
+  const nIn=Object.values(S.inbox||{}).filter(x=>x&&typeof x==='object').length;
+  h+=`<button class="mailbox" id="mb"><span class="mi" aria-hidden="true">📮</span><span><b>Rezept-Briefkasten</b><small>Foto, Link oder Name einwerfen. Claude trägt es ein.</small></span>${nIn?`<i aria-label="${nIn} im Briefkasten">${nIn}</i>`:''}</button>`;
   h+=`<div class="bar"><span>${L.length} von ${recipes.length} Rezepten</span><select id="sort" aria-label="Sortierung">
    <option value="neu"${sort==='neu'?' selected':''}>Neueste zuerst</option><option value="az"${sort==='az'?' selected':''}>A–Z</option><option value="zeit"${sort==='zeit'?' selected':''}>Schnellste zuerst</option></select></div>`;
   h+=L.length?`<div class="grid">${L.map(r=>`<a class="card" href="#r-${esc(r.id)}">${pic(r)}<div class="tx">${r.draft?'<span class="draft">Vorschlag</span>':''}<h3>${esc(r.title)}</h3><div class="meta"><span>${esc(r.cat||'')}</span><span>${tm(r.total)}</span>${r.serves?`<span>${esc(r.serves)} Port.</span>`:''}</div></div></a>`).join('')}</div>`
@@ -388,16 +403,17 @@ dock.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){tim
 /* ---------- Gemeinsamer Speicher (Wochenplan, Einkauf) ---------- */
 // Firebase Realtime Database. Leer = alles bleibt nur auf diesem Gerät.
 const DB='https://kochbuch-d1d1f-default-rtdb.europe-west1.firebasedatabase.app';
-let S={plan:{},done:{},extra:{},cfg:{}};
+let S={plan:{},done:{},extra:{},cfg:{},inbox:{}};
 try{S={...S,...JSON.parse(localStorage.getItem('kb-state')||'{}')}}catch(e){}
 let code=localStorage.getItem('kb-code')||'',queue=[],online=false,es=null,synced=false,flushing=false;
 try{queue=JSON.parse(localStorage.getItem('kb-queue')||'[]')}catch(e){}
 const remote=()=>!!(DB&&code);
-const saveLocal=()=>{try{localStorage.setItem('kb-state',JSON.stringify(S));localStorage.setItem('kb-queue',JSON.stringify(queue))}catch(e){}};
+const noImg=(k,v)=>k==='img'?undefined:v;
+const saveLocal=()=>{try{localStorage.setItem('kb-state',JSON.stringify(S,noImg))}catch(e){}try{localStorage.setItem('kb-queue',JSON.stringify(queue,noImg))}catch(e){}};
 const fkey=s=>String(s).replace(/[.$#\[\]\/]/g,'_');
 const BAD=new Set(['__proto__','constructor','prototype']);
 function put(o,p,v){
- if(p.some(k=>BAD.has(k))||(p.length&&!['plan','done','extra','cfg'].includes(p[0])))return;
+ if(p.some(k=>BAD.has(k))||(p.length&&!['plan','done','extra','cfg','inbox'].includes(p[0])))return;
  for(let i=0;i<p.length-1;i++){if(!Object.hasOwn(o,p[i])||!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]]}
  if(v==null)delete o[p[p.length-1]];else o[p[p.length-1]]=v}
 const url=p=>[DB,'spaces',code,...p].map((s,i)=>i?encodeURIComponent(s):s).join('/')+'.json';
@@ -417,7 +433,7 @@ function connect(){
   const p=d.path.split('/').filter(Boolean);
   if(ev.type==='put'&&!p.length){
    if(d.data==null&&!synced&&hasData()){queue.unshift([[],{plan:S.plan||{},extra:S.extra||{},done:S.done||{},cfg:S.cfg||{}}]);synced=true;online=true;saveLocal();flush();refresh();return}
-   const D=d.data&&typeof d.data==='object'?d.data:{},o=k=>D[k]&&typeof D[k]==='object'?D[k]:{};S={plan:o('plan'),done:o('done'),extra:o('extra'),cfg:o('cfg')}}
+   const D=d.data&&typeof d.data==='object'?d.data:{},o=k=>D[k]&&typeof D[k]==='object'?D[k]:{};S={plan:o('plan'),done:o('done'),extra:o('extra'),cfg:o('cfg'),inbox:o('inbox')}}
   else if(ev.type==='put')put(S,p,d.data);
   else for(const[k,v]of Object.entries(d.data||{}))put(S,[...p,...k.split('/')],v);
   for(const[qp,qv]of queue)if(qp.length)put(S,qp,qv);
@@ -473,6 +489,7 @@ function drawSheet(){if(sh)sheet.querySelector('.sp').innerHTML=sh.html()}
 function closeSheet(){sheet.classList.remove('on');sheet.innerHTML='';sh=null}
 sheet.addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeSheet();sh?.click?.(e)});
 sheet.addEventListener('input',e=>sh?.input?.(e));
+sheet.addEventListener('change',e=>sh?.change?.(e));
 sheet.addEventListener('submit',e=>{e.preventDefault();sh?.submit?.(e)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sh)closeSheet()});
 const shHead=t=>`<div class="sh"><b>${t}</b><button class="x" data-close aria-label="Schließen">✕</button></div>`;
@@ -521,6 +538,34 @@ function syncSheet(){
    code=v;localStorage.setItem('kb-code',code);connect();drawSheet();toast('Verbunden')},
   click:e=>{if(e.target.closest('[data-off]')){es?.close();es=null;code='';online=false;queue=[];localStorage.removeItem('kb-code');saveLocal();refresh();drawSheet()}
    if(e.target.closest('[data-copy]'))navigator.clipboard?.writeText(code).then(()=>toast('Code kopiert'),()=>{})}});
+}
+
+/* ---------- Rezept-Briefkasten ---------- */
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function mailSheet(){let photos=[],txt='',busy=false,msg='';
+ const L=()=>Object.entries(S.inbox||{}).filter(x=>x[1]&&typeof x[1]==='object').sort((a,b)=>(b[1].o||0)-(a[1].o||0));
+ openSheet({html:()=>{
+  if(!remote())return`${shHead('Rezept-Briefkasten')}<p>Damit Claude eingeworfene Rezepte abholen kann, muss dieses Handy zuerst verbunden sein: Im Wochenplan auf „Gemeinsam planen“ tippen und euren Code eingeben.</p><div class="sacts"><a class="btn pri" href="#plan" data-close>Zum Wochenplan</a></div>`;
+  const I=L();
+  return`${shHead('Rezept-Briefkasten')}<p class="hint" style="margin-top:0">Foto vom Rezept, Link oder nur den Namen einwerfen. Claude trägt es ins Kochbuch ein, sobald im Chat jemand Bescheid sagt.</p>
+  <form id="mbf"><textarea id="mbt" rows="3" aria-label="Link, Rezeptname oder Notiz" placeholder="Link, Rezeptname oder Notiz, z. B. „Omas Gulasch, etwas schärfer“">${esc(txt)}</textarea>
+  <div class="ph">${photos.map((ph,i)=>`<span><img src="${ph}" alt="Foto ${i+1}"><button type="button" data-pr="${i}" aria-label="Foto ${i+1} entfernen">✕</button></span>`).join('')}${photos.length<4?`<label class="phadd">+ Foto<input type="file" accept="image/*" multiple id="mbi" hidden></label>`:''}</div>
+  <p class="hint">Bis zu 4 Fotos, z. B. Vorder- und Rückseite.</p><p class="st">${esc(msg)}</p>
+  <button class="btn pri"${busy?' disabled':''}>${busy?'Wird eingeworfen …':'Einwerfen'}</button></form>
+  ${I.length?`<div class="sgrp"><span>Im Briefkasten: ${I.length} ${I.length>1?'Einträge warten':'Eintrag wartet'} auf Claude</span>${I.map(([id,x])=>`<div class="mbi"><span>${x.img?.length?'📷 ':''}${esc(x.t||'Foto')}</span><button class="rm" data-mrm="${esc(id)}" aria-label="Eintrag löschen">✕</button></div>`).join('')}</div>`:''}`},
+  input:e=>{if(e.target.id==='mbt')txt=e.target.value},
+  change:async e=>{if(e.target.id!=='mbi')return;const F=[...e.target.files].slice(0,4-photos.length);msg=F.length?'Fotos werden vorbereitet …':'';drawSheet();
+   for(const f of F){try{photos.push(await shrink(f))}catch(x){}}msg='';drawSheet()},
+  click:e=>{const pr=e.target.closest('[data-pr]');if(pr){photos.splice(+pr.dataset.pr,1);drawSheet();return}
+   const rm=e.target.closest('[data-mrm]');if(rm){set(['inbox',rm.dataset.mrm],null);drawSheet()}},
+  submit:async()=>{if(busy)return;if(!txt.trim()&&!photos.length){msg='Bitte ein Foto, einen Link oder einen Namen eingeben.';drawSheet();return}
+   busy=true;msg='';drawSheet();const id=newId(),v={t:txt.trim().slice(0,2000),o:Date.now()};if(photos.length)v.img=photos;
+   try{const r=await fetch(url(['inbox',id]),{method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw 0;
+    put(S,['inbox',id],v);photos=[];txt='';busy=false;saveLocal();drawSheet();refresh();toast('Eingeworfen ✓')}
+   catch(x){busy=false;msg='Das hat nicht geklappt. Prüfe die Internetverbindung und versuch es nochmal.';drawSheet()}}});
 }
 
 /* ---------- Einkaufsliste ---------- */
@@ -572,7 +617,8 @@ function refresh(){
   view==='plan'?planView():shopView();
   if(keep){const x=$('#xin');x.value=keep.v;x.focus();try{x.setSelectionRange(keep.s,keep.s)}catch(e){}}
   scrollTo(0,y)}
- if(sh?.html&&sheet.classList.contains('on')&&!sheet.querySelector('input:focus'))drawSheet();
+ if(view==='list'&&!document.activeElement?.matches?.('#search')){const y=scrollY;listView();scrollTo(0,y)}
+ if(sh?.html&&sheet.classList.contains('on')&&!sheet.querySelector('input:focus,textarea:focus'))drawSheet();
 }
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-wk]');if(b){const v=+b.dataset.wk;wk=v?addD(wk,7*v):monday(new Date());refresh();return}
@@ -580,6 +626,7 @@ app.addEventListener('click',e=>{
  const ad=e.target.closest('[data-add]');if(ad)return pickSheet(ad.dataset.add);
  const en=e.target.closest('[data-e]');if(en){const[k,id]=en.dataset.e.split('|');return entSheet(k,id)}
  if(e.target.closest('#sync'))return syncSheet();
+ if(e.target.closest('#mb'))return mailSheet();
  const xd=e.target.closest('[data-xd]');if(xd){const W=dk(wk);set(['extra',W,xd.dataset.xd],null);set(['done',W,'x:'+fkey(xd.dataset.xd)],null);return}
  const it=e.target.closest('[data-i]');if(it)return toggleShop(it);
  if(e.target.closest('#reset'))return set(['done',dk(wk)],null);
