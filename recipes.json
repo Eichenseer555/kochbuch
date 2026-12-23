@@ -51,7 +51,8 @@
 "Parmesan",
 40
 ]
-]
+],
+"illu": "pasta-g"
 },
 {
 "id": "spaghetti-chili-knoblauch-garnelen-g4c8",
@@ -94,7 +95,8 @@
 "Garnelen",
 300
 ]
-]
+],
+"illu": "pasta-g"
 },
 {
 "id": "halloumi-wraps-h7w2",
@@ -163,7 +165,8 @@
 "Tomate",
 1
 ]
-]
+],
+"illu": "wrap"
 },
 {
 "id": "big-mac-tacos-m3t6",
@@ -223,7 +226,8 @@
 "Zwiebel",
 1
 ]
-]
+],
+"illu": "taco"
 },
 {
 "id": "kartoffel-haehnchen-bowl-k1h2",
@@ -292,7 +296,8 @@
 "Parmesan",
 20
 ]
-]
+],
+"illu": "bowl"
 },
 {
 "id": "spaghetti-carbonara-c4r7",
@@ -334,7 +339,8 @@
 "Pecorino",
 40
 ]
-]
+],
+"illu": "pasta"
 },
 {
 "id": "curry-geschnetzeltes-g9x3",
@@ -375,7 +381,8 @@
 [
 "Reis"
 ]
-]
+],
+"illu": "curry"
 },
 {
 "id": "schupfnudel-pfanne-s2p8",
@@ -409,7 +416,8 @@
 "Sahne",
 150
 ]
-]
+],
+"illu": "pfanne"
 },
 {
 "id": "kaesenudeln-brokkoli-b5n1",
@@ -459,6 +467,7 @@
 "Cheddar (gerieben)",
 40
 ]
-]
+],
+"illu": "mac"
 }
 ]
