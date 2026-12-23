@@ -1,0 +1,258 @@
+{
+"Spaghetti": {
+"s": "Nudeln, Reis & Trockenware",
+"m": "n",
+"p": 500,
+"w": "Packung|Packungen",
+"h": "500 g"
+},
+"Makkaroni": {
+"s": "Nudeln, Reis & Trockenware",
+"m": "n",
+"p": 500,
+"w": "Packung|Packungen",
+"h": "500 g"
+},
+"Reis": {
+"s": "Nudeln, Reis & Trockenware",
+"m": "x"
+},
+"Cornflakes (ungesüßt)": {
+"s": "Nudeln, Reis & Trockenware",
+"m": "n",
+"p": 375,
+"w": "Packung|Packungen"
+},
+"Weizentortillas": {
+"s": "Brot & Backwaren",
+"m": "n",
+"p": 8,
+"w": "Packung|Packungen",
+"h": "8 Stück"
+},
+"Garnelen": {
+"s": "Fleisch & Fisch",
+"m": "g"
+},
+"Hähnchenbrust": {
+"s": "Fleisch & Fisch",
+"m": "g"
+},
+"Rinderhackfleisch": {
+"s": "Fleisch & Fisch",
+"m": "g"
+},
+"Speckwürfel oder Pancetta": {
+"s": "Fleisch & Fisch",
+"m": "n",
+"p": 125,
+"w": "Packung|Packungen",
+"h": "ca. 125 g"
+},
+"Knoblauch": {
+"s": "Obst & Gemüse",
+"m": "n",
+"p": 10,
+"w": "Knolle|Knollen"
+},
+"Chilischote": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "Chilischoten"
+},
+"Petersilie": {
+"s": "Obst & Gemüse",
+"m": "n",
+"w": "Bund|Bund"
+},
+"Zitrone": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "Zitronen"
+},
+"rote Paprika": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "rote Paprika"
+},
+"rote Zwiebel": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "rote Zwiebeln"
+},
+"Zwiebel": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "Zwiebeln"
+},
+"Rucola": {
+"s": "Obst & Gemüse",
+"m": "n",
+"w": "Packung|Packungen"
+},
+"Salatgurke": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "Salatgurken"
+},
+"Tomate": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "Tomaten"
+},
+"Eisbergsalat": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "Eisbergsalate"
+},
+"Romanasalatherz": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "Romanasalatherzen"
+},
+"Kartoffeln (festkochend)": {
+"s": "Obst & Gemüse",
+"m": "g",
+"r": 500
+},
+"Champignons": {
+"s": "Obst & Gemüse",
+"m": "n",
+"p": 250,
+"w": "Schale|Schalen",
+"h": "250 g"
+},
+"Brokkoli": {
+"s": "Obst & Gemüse",
+"m": "n",
+"pl": "Brokkoli"
+},
+"Griechischer Joghurt": {
+"s": "Kühlregal",
+"m": "n",
+"p": 500,
+"w": "Becher|Becher",
+"h": "500 g"
+},
+"Joghurt": {
+"s": "Kühlregal",
+"m": "n",
+"p": 500,
+"w": "Becher|Becher",
+"h": "500 g"
+},
+"Halloumi": {
+"s": "Kühlregal",
+"m": "n",
+"p": 250,
+"w": "Packung|Packungen",
+"h": "ca. 250 g"
+},
+"Cheddar-Scheiben": {
+"s": "Kühlregal",
+"m": "n",
+"p": 10,
+"w": "Packung|Packungen",
+"h": "10 Scheiben"
+},
+"Sahne": {
+"s": "Kühlregal",
+"m": "n",
+"p": 200,
+"w": "Becher|Becher",
+"h": "200 ml"
+},
+"Eier": {
+"s": "Kühlregal",
+"m": "n",
+"p": 10,
+"w": "Packung|Packungen",
+"h": "10 Stück"
+},
+"Parmesan": {
+"s": "Kühlregal",
+"m": "n",
+"p": 150,
+"w": "Stück|Stücke"
+},
+"Pecorino": {
+"s": "Kühlregal",
+"m": "n",
+"p": 150,
+"w": "Stück|Stücke"
+},
+"Milch": {
+"s": "Kühlregal",
+"m": "n",
+"p": 1000,
+"w": "Liter|Liter"
+},
+"Gouda (gerieben)": {
+"s": "Kühlregal",
+"m": "n",
+"p": 200,
+"w": "Beutel|Beutel",
+"h": "200 g"
+},
+"Cheddar (gerieben)": {
+"s": "Kühlregal",
+"m": "n",
+"p": 200,
+"w": "Beutel|Beutel",
+"h": "200 g"
+},
+"Schupfnudeln": {
+"s": "Kühlregal",
+"m": "n",
+"p": 500,
+"w": "Packung|Packungen",
+"h": "500 g"
+},
+"Mayonnaise": {
+"s": "Konserven & Soßen",
+"m": "n",
+"p": 250,
+"w": "Glas|Gläser"
+},
+"Gewürzgurken": {
+"s": "Konserven & Soßen",
+"m": "n",
+"w": "Glas|Gläser"
+},
+"Worcestersauce": {
+"s": "Konserven & Soßen",
+"m": "x"
+},
+"Chiliflocken": {
+"s": "Gewürze",
+"m": "x"
+},
+"Minze (getrocknet)": {
+"s": "Gewürze",
+"m": "x"
+},
+"Paprikapulver (geräuchert)": {
+"s": "Gewürze",
+"m": "x"
+},
+"Knoblauchpulver": {
+"s": "Gewürze",
+"m": "x"
+},
+"Zwiebelpulver": {
+"s": "Gewürze",
+"m": "x"
+},
+"Sesam": {
+"s": "Gewürze",
+"m": "x"
+},
+"Kartoffelgewürz": {
+"s": "Gewürze",
+"m": "x"
+},
+"Currypulver": {
+"s": "Gewürze",
+"m": "x"
+}
+}
