@@ -254,5 +254,15 @@
 "Currypulver": {
 "s": "Gewürze",
 "m": "x"
+},
+"Schweineschnitzel": {
+"s": "Fleisch & Fisch",
+"m": "g"
+},
+"Semmelbrösel": {
+"s": "Nudeln, Reis & Trockenware",
+"m": "n",
+"p": 400,
+"w": "Packung|Packungen"
 }
 }
