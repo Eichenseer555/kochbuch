@@ -1,0 +1,45 @@
+# Schaut zweimal pro Woche in die Rezept-Briefkästen.
+# Liegt etwas drin, öffnet es ein Issue (GitHub schickt dazu eine E-Mail).
+# Ist der Briefkasten wieder leer, wird das Issue geschlossen.
+# Die Codes liegen als Secrets bei GitHub und erscheinen nirgends im Log.
+name: Briefkasten prüfen
+on:
+  schedule:
+    - cron: '0 16 * * 1,4'   # Montag und Donnerstag, 17 Uhr (Winterzeit)
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Briefkästen prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODE_UNS: ${{ secrets.KB_CODE_UNS }}
+          CODE_MAMA: ${{ secrets.KB_CODE_MAMA }}
+        run: |
+          set -eu
+          DB=https://kochbuch-d1d1f-default-rtdb.europe-west1.firebasedatabase.app/spaces
+          check() {
+            name="$1"; code="$2"; satz="$3"
+            if [ -z "$code" ]; then echo "$name: kein Code hinterlegt"; return; fi
+            n=$(curl -sf "$DB/$code/inbox.json?shallow=true" | jq 'if type=="object" then length else 0 end')
+            prefix="📮 Briefkasten $name:"
+            nr=$(gh issue list --state open --search "\"Briefkasten $name\" in:title" --json number,title --jq "map(select(.title|startswith(\"$prefix\")))[0].number // empty")
+            echo "$name: $n im Briefkasten"
+            if [ "$n" -gt 0 ]; then
+              if [ "$n" -eq 1 ]; then w="1 neuer Einwurf"; else w="$n neue Einwürfe"; fi
+              title="$prefix $w"
+              body="@${{ github.repository_owner }} Im Briefkasten liegt etwas. Sag Claude im Chat: „$satz“"
+              if [ -z "$nr" ]; then gh issue create --title "$title" --body "$body" >/dev/null
+              elif [ "$(gh issue view "$nr" --json title --jq .title)" != "$title" ]; then
+                gh issue edit "$nr" --title "$title" >/dev/null; gh issue comment "$nr" --body "$body" >/dev/null
+              fi
+            elif [ -n "$nr" ]; then
+              gh issue close "$nr" --comment "Briefkasten ist leer, alles eingetragen ✓" >/dev/null
+            fi
+          }
+          check "Unser Kochbuch" "$CODE_UNS" "Im Briefkasten liegt was"
+          check "Mama" "$CODE_MAMA" "Mama hat Rezepte drin"
