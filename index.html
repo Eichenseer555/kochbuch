@@ -363,6 +363,8 @@ function pic(r,big){
  if(r.photo)return`<div class="pic"><img src="${imgSrc(r.photo)}" alt="" loading="lazy">${f}</div>`;
  return`<div class="pic" style="background:${illuOf(r)[0]}">${svgOf(r)}${f}</div>`
 }
+function mbBtn(){const nIn=Object.values(S.inbox||{}).filter(x=>x&&typeof x==='object').length;
+ return`<button class="mailbox" id="mb"><span class="mi" aria-hidden="true">📮</span><span><b>Rezept-Briefkasten</b><small>Foto, Link oder Name einwerfen</small></span>${nIn?`<i aria-label="${nIn} im Briefkasten">${nIn}</i>`:''}</button>`}
 function listView(){
  const cats=['Alle','Favoriten',...CATS.filter(c=>recipes.some(r=>r.cat===c))];
  const s=q.toLowerCase();
@@ -371,11 +373,10 @@ function listView(){
  L.sort(sort==='az'?(a,b)=>String(a.title).localeCompare(String(b.title),'de'):sort==='zeit'?(a,b)=>(a.total||999)-(b.total||999):(a,b)=>(b.created||0)-(a.created||0));
  let h=`<nav class="chips" aria-label="Kategorien">${cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</nav><div class="wrap">`;
  if(!recipes.length){
-  h+=loaded?`<div class="empty"><h2>Noch keine Rezepte</h2><p>Hier erscheinen bald eure Lieblingsrezepte.</p></div>`
+  h+=loaded?`${mbBtn()}<div class="empty"><h2>Noch keine Rezepte</h2><p>Fotografiere deine Rezepte ab und wirf sie oben in den Briefkasten. Sag danach kurz Bescheid, dann erscheinen sie hier.</p></div>`
    :`<p class="note" style="padding:30px 0">${loadErr?esc(loadErr):'Rezepte werden geladen …'}</p>`;
  }else{
-  const nIn=Object.values(S.inbox||{}).filter(x=>x&&typeof x==='object').length;
-  h+=`<button class="mailbox" id="mb"><span class="mi" aria-hidden="true">📮</span><span><b>Rezept-Briefkasten</b><small>Foto, Link oder Name einwerfen</small></span>${nIn?`<i aria-label="${nIn} im Briefkasten">${nIn}</i>`:''}</button>`;
+  h+=mbBtn();
   h+=`<div class="bar"><span>${L.length} von ${recipes.length} Rezepten</span><select id="sort" aria-label="Sortierung">
    <option value="neu"${sort==='neu'?' selected':''}>Neueste zuerst</option><option value="az"${sort==='az'?' selected':''}>A–Z</option><option value="zeit"${sort==='zeit'?' selected':''}>Schnellste zuerst</option></select></div>`;
   h+=L.length?`<div class="grid">${L.map(r=>`<a class="card" href="#r-${esc(r.id)}">${pic(r)}<div class="tx">${r.draft?'<span class="draft">Vorschlag</span>':''}<h3>${esc(r.title)}</h3><div class="meta"><span>${esc(r.cat||'')}</span><span>${tm(r.total)}</span>${r.serves?`<span>${esc(r.serves)} Port.</span>`:''}</div></div></a>`).join('')}</div>`
@@ -559,7 +560,7 @@ const sheet=$('#sheet');let sh=null;
 function openSheet(o){sh=o;sheet.innerHTML='<div class="sb" data-close></div><div class="sp" role="dialog" aria-modal="true"></div>';sheet.classList.add('on');drawSheet();sh.init?.()}
 function drawSheet(){if(sh)sheet.querySelector('.sp').innerHTML=sh.html()}
 function closeSheet(){sheet.classList.remove('on');sheet.innerHTML='';sh=null}
-sheet.addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeSheet();sh?.click?.(e)});
+sheet.addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeSheet();if(e.target.closest('[data-code]'))return syncSheet();sh?.click?.(e)});
 sheet.addEventListener('input',e=>sh?.input?.(e));
 sheet.addEventListener('change',e=>sh?.change?.(e));
 sheet.addEventListener('submit',e=>{e.preventDefault();sh?.submit?.(e)});
@@ -599,6 +600,13 @@ function planSheet(r){let w=monday(new Date());
   click:e=>{const b=e.target.closest('[data-wk]');if(b){const v=+b.dataset.wk;w=v?addD(w,7*v):monday(new Date());drawSheet();return}
    const d=e.target.closest('[data-pd]');if(d){addEntry(d.dataset.pd,{r:r.id,t:r.title,p:defP()});closeSheet();toast('Für '+dayTitle(d.dataset.pd)+' eingeplant')}}});
 }
+function useCode(v){v=String(v).trim().toLowerCase().replace(/\s+/g,'-');if(v.length<12||/[.$#\[\]\/]/.test(v))return false;
+ code=v;localStorage.setItem('kb-code',code);localStorage.setItem('kb-welcome','1');connect();toast('Verbunden');return true}
+function welcomeSheet(){openSheet({html:()=>`<h2 style="margin-top:4px">Willkommen im Kochbuch 👋</h2><p>Gib deinen Code ein. Danach merkt sich dieses Handy alles, du musst das nur einmal machen.</p>
+ <form class="addx"><input id="cin" placeholder="Code eingeben" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="Code"><button aria-label="Verbinden">✓</button></form><p class="st" id="cst"></p>
+ <div class="sacts"><button class="btn ghost" data-skip>Ohne Code ansehen</button></div>`,
+ submit:()=>{if(useCode($('#cin').value))closeSheet();else $('#cst').textContent='Dieser Code passt nicht. Er hat mindestens 12 Zeichen.'},
+ click:e=>{if(e.target.closest('[data-skip]')){localStorage.setItem('kb-welcome','1');closeSheet()}}})}
 function syncSheet(){
  if(!DB)return openSheet({html:()=>`${shHead('Gemeinsam planen')}<p>Gerade werden Wochenplan und Einkaufsliste nur auf diesem Gerät gespeichert. Sobald die gemeinsame Datenbank eingerichtet ist, könnt ihr beide denselben Plan sehen.</p>`});
  openSheet({html:()=>`${shHead('Gemeinsam planen')}
@@ -606,8 +614,7 @@ function syncSheet(){
    <div class="sacts"><button class="btn ghost" data-copy>Code kopieren</button><button class="btn del" data-off>Trennen</button></div>`
   :`<p>Gebt auf jedem Handy denselben Code ein, dann seht ihr beide denselben Wochenplan und dieselbe Einkaufsliste.</p>
    <form class="addx"><input id="cin" placeholder="Code eingeben" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="Code"><button aria-label="Verbinden">✓</button></form><p class="hint">Mindestens 12 Zeichen.</p><p class="st" id="cst"></p>`}`,
-  submit:()=>{const v=$('#cin').value.trim().toLowerCase().replace(/\s+/g,'-');if(v.length<12||/[.$#\[\]\/]/.test(v)){$('#cst').textContent='Der Code muss mindestens 12 Zeichen haben.';return}
-   code=v;localStorage.setItem('kb-code',code);connect();drawSheet();toast('Verbunden')},
+  submit:()=>{if(useCode($('#cin').value))drawSheet();else $('#cst').textContent='Der Code muss mindestens 12 Zeichen haben.'},
   click:e=>{if(e.target.closest('[data-off]')){es?.close();es=null;code='';online=false;queue=[];localStorage.removeItem('kb-code');saveLocal();refresh();drawSheet()}
    if(e.target.closest('[data-copy]'))navigator.clipboard?.writeText(code).then(()=>toast('Code kopiert'),()=>{})}});
 }
@@ -620,9 +627,9 @@ function shrink(file,max=1600){return new Promise((res,rej)=>{const u=URL.create
 function mailSheet(){let photos=[],txt='',busy=false,msg='';
  const L=()=>Object.entries(S.inbox||{}).filter(x=>x[1]&&typeof x[1]==='object').sort((a,b)=>(b[1].o||0)-(a[1].o||0));
  openSheet({html:()=>{
-  if(!remote())return`${shHead('Rezept-Briefkasten')}<p>Damit Claude eingeworfene Rezepte abholen kann, muss dieses Handy zuerst verbunden sein: Im Wochenplan auf „Gemeinsam planen“ tippen und euren Code eingeben.</p><div class="sacts"><a class="btn pri" href="#plan" data-close>Zum Wochenplan</a></div>`;
+  if(!remote())return`${shHead('Rezept-Briefkasten')}<p>Damit eingeworfene Rezepte ankommen, muss dieses Handy zuerst mit deinem Code verbunden sein.</p><div class="sacts"><button class="btn pri" data-code>Code eingeben</button></div>`;
   const I=L();
-  return`${shHead('Rezept-Briefkasten')}<p class="hint" style="margin-top:0">Foto vom Rezept, Link oder nur den Namen einwerfen. Claude trägt es ins Kochbuch ein, sobald im Chat jemand Bescheid sagt.</p>
+  return`${shHead('Rezept-Briefkasten')}<p class="hint" style="margin-top:0">Foto vom Rezept, Link oder nur den Namen einwerfen. Sag danach kurz Bescheid, dann wird es ins Kochbuch eingetragen.</p>
   <form id="mbf"><textarea id="mbt" rows="3" aria-label="Link, Rezeptname oder Notiz" placeholder="Link, Rezeptname oder Notiz, z. B. „Omas Gulasch, etwas schärfer“">${esc(txt)}</textarea>
   <div class="ph">${photos.map((ph,i)=>`<span><img src="${ph}" alt="Foto ${i+1}"><button type="button" data-pr="${i}" aria-label="Foto ${i+1} entfernen">✕</button></span>`).join('')}${photos.length<4?`<label class="phadd">+ Foto<input type="file" accept="image/*" multiple id="mbi" hidden></label>`:''}</div>
   <p class="hint">Bis zu 4 Fotos, z. B. Vorder- und Rückseite.</p><p class="st">${esc(msg)}</p>
@@ -681,7 +688,7 @@ function suggestSheet(){
   for(let n=0;n<pool.length;n++){const r=pool[(st+n)%pool.length];if(!u.has(r.id))return r}return cur};
  openSheet({html:()=>{
   if(!days.length)return shHead('Woche vorschlagen')+'<p>In dieser Woche ist kein Tag mehr frei. Blättere zur nächsten Woche, um sie zu füllen.</p>';
-  if(!pool.length)return shHead('Woche vorschlagen')+'<p>Alle Rezepte sind diese Woche schon eingeplant.</p>';
+  if(!pool.length)return shHead('Woche vorschlagen')+(recipes.length?'<p>Alle Rezepte sind diese Woche schon eingeplant.</p>':'<p>Im Kochbuch sind noch keine Rezepte. Sobald welche da sind, kann ich eine Woche vorschlagen.</p>');
   return`${shHead('Woche vorschlagen')}<p class="hint" style="margin-top:0">Für die freien Tage, mit Gerichten, die ihr länger nicht hattet. ↻ tauscht einen Vorschlag.</p>
   <div class="sug">${sug.map((x,i)=>`<div class="sg"><span class="sd">${dayName(pk(x.k)).slice(0,2)}<small>${dshort(pk(x.k))}</small></span>${x.r?thumb(x.r):''}<span class="sn">${x.r?esc(x.r.title):'<i>frei lassen</i>'}</span><button data-sw="${i}" aria-label="Anderer Vorschlag">↻</button><button data-sx="${i}" aria-label="${x.r?'Tag frei lassen':'Wieder vorschlagen'}">${x.r?'✕':'+'}</button></div>`).join('')}</div>
   <div class="sacts"><button class="btn pri" data-ok${sug.some(x=>x.r)?'':' disabled'}>Übernehmen</button></div>`},
@@ -791,7 +798,7 @@ function refresh(){
   scrollTo(0,y)}
  if(view==='list'&&!document.activeElement?.matches?.('#search')){const y=scrollY;listView();scrollTo(0,y)}
  if(sh?.html&&sheet.classList.contains('on')&&!sheet.querySelector('input:focus,textarea:focus'))drawSheet();
- loadPhotos();
+ loadPhotos();setTitle();if(curBook!==null)loadBook();
 }
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-wk]');if(b){const v=+b.dataset.wk;wk=v?addD(wk,7*v):monday(new Date());refresh();return}
@@ -819,6 +826,18 @@ app.addEventListener('keydown',e=>{const it=e.target.closest('[data-i]');if(it&&
 app.addEventListener('submit',e=>{if(e.target.id!=='addx')return;e.preventDefault();const x=$('#xin'),t=x.value.trim();if(!t)return;
  addItem(t);$('#xin').value='';$('#xin').focus()});
 
+/* ---------- Bücher ---------- */
+let curBook=null;
+const bookOf=()=>{const b=S.cfg?.book;return typeof b==='string'&&/^[a-z0-9-]{1,30}$/.test(b)?b:''};
+function setTitle(){const t=typeof S.cfg?.title==='string'&&S.cfg.title.trim()?S.cfg.title.trim().slice(0,40):'Unser Kochbuch';
+ if(document.title!==t){document.title=t;$('header h1 a').textContent=t}}
+function loadBook(){const b=bookOf();if(b===curBook)return;curBook=b;loaded=false;loadErr='';recipes=[];
+ if(view==='list')listView();
+ fetch(b?'buecher/'+b+'.json':'recipes.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(list=>{
+  if(b!==curBook)return;recipes=(Array.isArray(list)?list:[]).map(r=>({...r,fav:favs.has(r.id)}));loaded=true;
+  if(view==='list'||view==='recipe')route();else refresh()
+ }).catch(()=>{if(b!==curBook)return;loadErr='Die Rezepte konnten nicht geladen werden. Prüfe deine Internetverbindung.';route()})}
+
 /* ---------- Routing ---------- */
 function route(nav){
  const h=location.hash.slice(1);
@@ -840,10 +859,8 @@ if(!remote())migrate();
 
 /* ---------- Daten ---------- */
 fetch('einkauf.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(c=>{CAT=c||{};refresh()}).catch(()=>{});
-fetch('recipes.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(list=>{
- recipes=list.map(r=>({...r,fav:favs.has(r.id)}));loaded=true;
- if(view==='list'||view==='recipe')route();else refresh()
-}).catch(()=>{loadErr='Die Rezepte konnten nicht geladen werden. Prüfe deine Internetverbindung.';route()});
+loadBook();
+if(!code&&!localStorage.getItem('kb-welcome'))welcomeSheet();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
