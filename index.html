@@ -363,7 +363,7 @@ const ILLU={
  'plate':['#fbe5d6',PLATE+`<circle cx="92" cy="70" r="12" fill="#e8533f"/><path d="M104 82c6-10 20-10 22 2-8 6-16 6-22-2z" fill="#7cbf5a"/><circle cx="96" cy="92" r="8" fill="#f2c14e"/>`+FORK+`<rect x="26" y="26" width="6" height="92" rx="3" fill="#cdb9a9"/>`]};
 const illuOf=r=>ILLU[r.illu]||ILLU[r.cat==='Pasta'?'pasta':'plate'];
 const svgOf=r=>`<svg viewBox="0 0 200 150" aria-hidden="true">${illuOf(r)[1]}</svg>`;
-function thumb(r){const u=PH[r.id]?.url;return`<span class="tn" style="background:${illuOf(r)[0]}">${u?`<img src="${u}" alt="">`:svgOf(r)}</span>`}
+function thumb(r){const u=PH[r.id]?.url||(r.photo?imgSrc(r.photo):'');return`<span class="tn" style="background:${illuOf(r)[0]}">${u?`<img src="${u}" alt="">`:svgOf(r)}</span>`}
 
 /* ---------- Liste ---------- */
 function pic(r,big){
@@ -416,7 +416,7 @@ function recipeView(id){
   ${base?`<div class="serv"><button id="minus" aria-label="Weniger Portionen">−</button><b>${p} ${p===1?'Portion':'Portionen'}</b><button id="plus" aria-label="Mehr Portionen">+</button></div>`:''}
   <ul class="ing">${I.map(i=>{if(i.h)return`<li class="h">${esc(i.h)}</li>`;const key=id+':'+(ii++);
    return`<li data-k="${esc(key)}" class="${checked.has(key)?'done':''}" role="checkbox" aria-checked="${checked.has(key)}" tabindex="0"><span class="box">✓</span><span class="am">${esc(amount(i,k))}</span><span>${esc(i.n)}</span></li>`}).join('')}</ul>
-  ${r.note?`<p class="note" style="margin-top:14px">${esc(r.note)}</p>`:''}
+  ${r.note?`<p class="note" style="margin-top:14px">${esc(r.note)}</p>`:''}${/^https:\/\//.test(r.src||'')?`<p class="note" style="margin-top:6px"><a href="${esc(r.src)}" target="_blank" rel="noopener">Zum Originalvideo ↗</a></p>`:''}
  </div><div>
   <h3>Zubereitung</h3>
   <ol class="steps">${S.map((s,n)=>{const key=id+':'+n;return`<li class="${stepDone.has(key)?'done':''}"><button class="n" data-s="${esc(key)}" aria-label="Schritt ${n+1} abhaken">${n+1}</button><div><p>${hl(s.t)}</p>${s.min?`<button class="tbtn" data-t="${s.min}" data-l="${esc(r.title)} · Schritt ${n+1}">⏱ Timer ${tm(s.min)}</button>`:''}</div></li>`}).join('')}</ol>

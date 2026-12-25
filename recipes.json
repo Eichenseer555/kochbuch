@@ -1,5 +1,64 @@
 [
 {
+"id": "creamy-garlic-haehnchen-k7g2",
+"title": "Cremiges Knoblauch-Parmesan-Hähnchen mit Kartoffeln",
+"cat": "Hauptgericht",
+"level": "Einfach",
+"serves": 4,
+"prep": 15,
+"total": 40,
+"kcal": 500,
+"kh": 38,
+"draft": false,
+"photo": "creamy-garlic-haehnchen-k7g2.jpg",
+"created": 1798210818693,
+"ingr": "Für die Kartoffeln:\n800 g Kartoffeln, festkochend\n1 TL Salz\n1 TL Knoblauchpulver\n1 TL getrocknete Kräuter\n1 TL Chiliflocken\n1 TL Paprikapulver\netwas Olivenöl oder Sprühöl\nFür das Hähnchen:\n800 g Hähnchenbrust\n3–4 Knoblauchzehen\n2 TL Zwiebelpulver\n2 TL getrocknete Kräuter\n1 TL Chiliflocken\n2 TL Paprikapulver\n1 TL Salz\n2 TL Olivenöl\nFür die Soße:\n120 ml Milch\n100 g Frischkäse, light\n40 g Parmesan, gerieben\nSalz, Knoblauchpulver und Kräuter nach Geschmack\n50 g Mozzarella, gerieben\nZum Servieren:\nfrische Petersilie",
+"steps": "Ofen auf 200 °C Ober-/Unterhitze vorheizen. Kartoffeln in ca. 2 cm große Würfel schneiden.\nKartoffeln mit Salz, Knoblauchpulver, Kräutern, Chiliflocken, Paprikapulver und etwas Öl mischen. Auf einem Blech 22 Min knusprig backen, dabei aufpassen, dass sie nicht zu dunkel werden. In der Heißluftfritteuse reichen bei 200 °C 19 Min.\nInzwischen das Hähnchen in Würfel schneiden und den Knoblauch fein hacken. Beides mit Zwiebelpulver, Kräutern, Chiliflocken, Paprikapulver und Salz mischen.\nOlivenöl in einer großen Pfanne erhitzen und das Hähnchen bei mittlerer Hitze 6 Min rundherum anbraten.\nHitze herunterdrehen. Milch und Frischkäse dazugeben und rühren, bis der Frischkäse geschmolzen und die Soße cremig ist. Parmesan einrühren und mit Salz, Knoblauchpulver und Kräutern abschmecken.\nKartoffeln unterheben. Mozzarella darüberstreuen, Deckel auflegen und 5 Min schmelzen lassen.\nMit gehackter Petersilie bestreuen und servieren.",
+"tips": "Gut als Meal-Prep: hält sich 3 Tage im Kühlschrank. Statt Öl für die Kartoffeln geht auch Sprühöl, das spart Kalorien.",
+"note": "Von TikTok (@jalalsamfit). Laut Video pro Portion 502 kcal, 53 g Eiweiß, 38 g Kohlenhydrate und 15 g Fett.",
+"src": "https://www.tiktok.com/@jalalsamfit/video/7299171137416744225",
+"tags": [
+"High Protein",
+"Meal Prep",
+"Hähnchen"
+],
+"shop": [
+[
+"Hähnchenbrust",
+800
+],
+[
+"Kartoffeln (festkochend)",
+800
+],
+[
+"Knoblauch",
+4
+],
+[
+"Milch",
+120
+],
+[
+"Frischkäse (light)",
+100
+],
+[
+"Parmesan",
+40
+],
+[
+"Mozzarella (gerieben)",
+50
+],
+[
+"Petersilie",
+1
+]
+],
+"illu": "bowl"
+},
+{
 "id": "spaghetti-garnelen-zitronen-knoblauch-e2z5",
 "title": "Spaghetti mit Garnelen und Zitronen-Knoblauch-Öl",
 "cat": "Pasta",

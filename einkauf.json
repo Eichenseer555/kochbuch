@@ -264,5 +264,17 @@
 "m": "n",
 "p": 400,
 "w": "Packung|Packungen"
+},
+"Frischkäse (light)": {
+"s": "Kühlregal",
+"m": "n",
+"p": 200,
+"w": "Packung|Packungen"
+},
+"Mozzarella (gerieben)": {
+"s": "Kühlregal",
+"m": "n",
+"p": 200,
+"w": "Packung|Packungen"
 }
 }
