@@ -123,6 +123,9 @@ textarea{resize:vertical;line-height:1.5}
 .tm button{width:34px;height:34px;border-radius:50%;border:0;background:#fff3;color:inherit}
 @keyframes pulse{50%{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.amp{display:inline-flex;align-items:center;gap:5px}.amp::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.lc{display:inline-block;font-size:12px;font-weight:700;background:#d9efd9;color:#1f5a2a;padding:2px 10px;border-radius:10px;margin:0 4px 6px 0}
+.nutri{background:var(--surf);box-shadow:var(--sh);border-radius:14px;padding:12px 14px;margin:-8px 0 18px}.nutri b{font-family:"Young Serif",serif;font-weight:400;font-size:20px}.nutri .amp::before{width:12px;height:12px}.nutri small{display:block;font-size:12px;color:var(--mut);margin-top:4px}
 .draft{display:inline-block;font-size:12px;font-weight:700;background:var(--sun);color:#231d18;padding:2px 10px;border-radius:10px;margin-bottom:6px}
 .dnote{background:#fff6dc;border-radius:12px;padding:10px 14px;font-size:14px;margin:14px 0 0}
 .back{display:inline-block;margin-top:20px;color:var(--mut);text-decoration:none;font-weight:600}
@@ -334,6 +337,11 @@ const ingsOf=r=>lines(r.ingr).map(parseIng).filter(Boolean);
 const stepsOf=r=>lines(r.steps).map(parseStep).filter(Boolean);
 const tm=m=>!m?'–':m<60?m+' Min':Math.floor(m/60)+' Std'+(m%60?' '+m%60:'');
 const imgSrc=id=>'img/'+encodeURIComponent(id);
+/* Ampel nach Kalorien pro Portion, Low Carb nach Kohlenhydraten */
+const AMP=[[500,'#3e9b4f','grün'],[750,'#e2ad1c','gelb'],[1e9,'#d9473a','rot']];
+const ampOf=r=>+r.kcal>0?AMP.find(a=>+r.kcal<=a[0]):null;
+const isLC=r=>r.kh!=null&&r.kh!==''&&+r.kh<=25;
+const kcalTag=r=>{const a=ampOf(r);return a?`<span class="amp" style="--c:${a[1]}" aria-label="Ampel ${a[2]}">${Math.round(r.kcal)} kcal</span>`:''};
 
 /* ---------- Illustrationen ---------- */
 const SH=`<ellipse cx="100" cy="133" rx="66" ry="7" fill="#3b2f2912"/>`;
@@ -367,11 +375,11 @@ function pic(r,big){
 function mbBtn(){const nIn=Object.values(S.inbox||{}).filter(x=>x&&typeof x==='object').length;
  return`<button class="mailbox" id="mb"><span class="mi" aria-hidden="true">📮</span><span><b>Rezept-Briefkasten</b><small>Foto, TikTok-Link oder Name einwerfen</small></span>${nIn?`<i aria-label="${nIn} im Briefkasten">${nIn}</i>`:''}</button>`}
 function listView(){
- const cats=['Alle','Favoriten',...CATS.filter(c=>recipes.some(r=>r.cat===c))];
+ const cats=['Alle','Favoriten',...(recipes.some(isLC)?['Low Carb']:[]),...CATS.filter(c=>recipes.some(r=>r.cat===c))];
  const s=q.toLowerCase();
- let L=recipes.filter(r=>(cat==='Alle'||(cat==='Favoriten'?r.fav:r.cat===cat))&&
+ let L=recipes.filter(r=>(cat==='Alle'||(cat==='Favoriten'?r.fav:cat==='Low Carb'?isLC(r):r.cat===cat))&&
   (!s||[r.title,r.ingr,(r.tags||[]).join(' '),r.cat].join(' ').toLowerCase().includes(s)));
- L.sort(sort==='az'?(a,b)=>String(a.title).localeCompare(String(b.title),'de'):sort==='zeit'?(a,b)=>(a.total||999)-(b.total||999):(a,b)=>(b.created||0)-(a.created||0));
+ L.sort(sort==='az'?(a,b)=>String(a.title).localeCompare(String(b.title),'de'):sort==='zeit'?(a,b)=>(a.total||999)-(b.total||999):sort==='kcal'?(a,b)=>(a.kcal||9999)-(b.kcal||9999):(a,b)=>(b.created||0)-(a.created||0));
  let h=`<nav class="chips" aria-label="Kategorien">${cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</nav><div class="wrap">`;
  if(!recipes.length){
   h+=loaded?`${mbBtn()}<div class="empty"><h2>Noch keine Rezepte</h2><p>Fotografiere deine Rezepte ab und wirf sie oben in den Briefkasten. Sag danach kurz Bescheid, dann erscheinen sie hier.</p></div>`
@@ -379,8 +387,8 @@ function listView(){
  }else{
   h+=mbBtn();
   h+=`<div class="bar"><span>${L.length} von ${recipes.length} Rezepten</span><select id="sort" aria-label="Sortierung">
-   <option value="neu"${sort==='neu'?' selected':''}>Neueste zuerst</option><option value="az"${sort==='az'?' selected':''}>A–Z</option><option value="zeit"${sort==='zeit'?' selected':''}>Schnellste zuerst</option></select></div>`;
-  h+=L.length?`<div class="grid">${L.map(r=>`<a class="card" href="#r-${esc(r.id)}">${pic(r)}<div class="tx">${r.draft?'<span class="draft">Vorschlag</span>':''}<h3>${esc(r.title)}</h3><div class="meta"><span>${esc(r.cat||'')}</span><span>${tm(r.total)}</span>${r.serves?`<span>${esc(r.serves)} Port.</span>`:''}</div></div></a>`).join('')}</div>`
+   <option value="neu"${sort==='neu'?' selected':''}>Neueste zuerst</option><option value="az"${sort==='az'?' selected':''}>A–Z</option><option value="zeit"${sort==='zeit'?' selected':''}>Schnellste zuerst</option><option value="kcal"${sort==='kcal'?' selected':''}>Wenigste Kalorien</option></select></div>`;
+  h+=L.length?`<div class="grid">${L.map(r=>`<a class="card" href="#r-${esc(r.id)}">${pic(r)}<div class="tx">${r.draft?'<span class="draft">Vorschlag</span> ':''}${isLC(r)?'<span class="lc">Low Carb</span>':''}<h3>${esc(r.title)}</h3><div class="meta"><span>${esc(r.cat||'')}</span><span>${tm(r.total)}</span>${r.serves?`<span>${esc(r.serves)} Port.</span>`:''}${kcalTag(r)}</div></div></a>`).join('')}</div>`
    :`<p class="note" style="padding:30px 0">Nichts gefunden.</p>`;
  }
  app.innerHTML=h+'</div>';
@@ -400,6 +408,7 @@ function recipeView(id){
   ${r.tags?.length?`<div class="tags">${r.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
   ${r.draft?`<p class="dnote"><span class="draft">Vorschlag</span><br>Ein erster Entwurf, noch nicht das eigene Rezept. Gibt es die eigene Variante, zum Beispiel als Foto im Briefkasten, wird dieser Vorschlag ersetzt.</p>`:''}
   <div class="facts"><div class="fact"><b>${tm(r.prep)}</b><span>Arbeitszeit</span></div><div class="fact"><b>${tm(r.total)}</b><span>Gesamtzeit</span></div><div class="fact"><b>${S.length}</b><span>Schritte</span></div></div>
+  ${ampOf(r)?`<div class="nutri"><span class="amp" style="--c:${ampOf(r)[1]}"><b>ca. ${Math.round(r.kcal)} kcal</b></span> pro Portion${r.kh!=null&&r.kh!==''?` · ${Math.round(r.kh)} g Kohlenhydrate`:''}${isLC(r)?' · <span class="lc" style="margin:0">Low Carb</span>':''}<small>Geschätzt. Ampel: grün bis 500 kcal, gelb bis 750 kcal, rot darüber. Low Carb heißt höchstens 25 g Kohlenhydrate pro Portion.</small></div>`:''}
   <div class="acts"><button class="btn pri" id="go">Kochmodus starten</button><button class="btn sun" id="einpl">Einplanen</button><button class="btn ghost" id="phb">📷 Foto</button><button class="btn ghost" id="fav" aria-pressed="${!!r.fav}">${r.fav?'♥ Favorit':'♡ Favorit'}</button></div>
  </div></section>
  <section class="body"><div>
