@@ -365,7 +365,7 @@ function pic(r,big){
  return`<div class="pic" style="background:${illuOf(r)[0]}">${svgOf(r)}${f}</div>`
 }
 function mbBtn(){const nIn=Object.values(S.inbox||{}).filter(x=>x&&typeof x==='object').length;
- return`<button class="mailbox" id="mb"><span class="mi" aria-hidden="true">📮</span><span><b>Rezept-Briefkasten</b><small>Foto, Link oder Name einwerfen</small></span>${nIn?`<i aria-label="${nIn} im Briefkasten">${nIn}</i>`:''}</button>`}
+ return`<button class="mailbox" id="mb"><span class="mi" aria-hidden="true">📮</span><span><b>Rezept-Briefkasten</b><small>Foto, TikTok-Link oder Name einwerfen</small></span>${nIn?`<i aria-label="${nIn} im Briefkasten">${nIn}</i>`:''}</button>`}
 function listView(){
  const cats=['Alle','Favoriten',...CATS.filter(c=>recipes.some(r=>r.cat===c))];
  const s=q.toLowerCase();
@@ -630,12 +630,12 @@ function mailSheet(){let photos=[],txt='',busy=false,msg='';
  openSheet({html:()=>{
   if(!remote())return`${shHead('Rezept-Briefkasten')}<p>Damit eingeworfene Rezepte ankommen, muss dieses Handy zuerst mit deinem Code verbunden sein.</p><div class="sacts"><button class="btn pri" data-code>Code eingeben</button></div>`;
   const I=L();
-  return`${shHead('Rezept-Briefkasten')}<p class="hint" style="margin-top:0">Foto vom Rezept, Link oder nur den Namen einwerfen. Sag danach kurz Bescheid, dann wird es ins Kochbuch eingetragen.</p>
-  <form id="mbf"><textarea id="mbt" rows="3" aria-label="Link, Rezeptname oder Notiz" placeholder="Link, Rezeptname oder Notiz, z. B. „Omas Gulasch, etwas schärfer“">${esc(txt)}</textarea>
+  return`${shHead('Rezept-Briefkasten')}<p class="hint" style="margin-top:0">Foto vom Rezept, TikTok- oder anderen Link oder nur den Namen einwerfen. Aus einem Link wird ein ausgeschriebenes Rezept mit Mengen und Schritten. Sag danach kurz Bescheid, dann wird es ins Kochbuch eingetragen.</p>
+  <form id="mbf"><textarea id="mbt" rows="3" aria-label="TikTok-Link, Rezeptname oder Notiz" placeholder="TikTok-Link, Rezeptname oder Notiz, z. B. „Omas Gulasch, etwas schärfer“">${esc(txt)}</textarea>
   <div class="ph">${photos.map((ph,i)=>`<span><img src="${ph}" alt="Foto ${i+1}"><button type="button" data-pr="${i}" aria-label="Foto ${i+1} entfernen">✕</button></span>`).join('')}${photos.length<4?`<label class="phadd">+ Foto<input type="file" accept="image/*" multiple id="mbi" hidden></label>`:''}</div>
   <p class="hint">Bis zu 4 Fotos, z. B. Vorder- und Rückseite.</p><p class="st">${esc(msg)}</p>
   <button class="btn pri"${busy?' disabled':''}>${busy?'Wird eingeworfen …':'Einwerfen'}</button></form>
-  ${I.length?`<div class="sgrp"><span>Im Briefkasten: ${I.length} ${I.length>1?'Einträge warten':'Eintrag wartet'} auf Claude</span>${I.map(([id,x])=>`<div class="mbi"><span>${x.img?.length?'📷 ':''}${esc(x.t||'Foto')}</span><button class="rm" data-mrm="${esc(id)}" aria-label="Eintrag löschen">✕</button></div>`).join('')}</div>`:''}`},
+  ${I.length?`<div class="sgrp"><span>Im Briefkasten: ${I.length} ${I.length>1?'Einträge warten':'Eintrag wartet'} aufs Eintragen</span>${I.map(([id,x])=>`<div class="mbi"><span>${x.img?.length?'📷 ':/tiktok\.com/i.test(x.t||'')?'🎬 ':''}${esc(x.t||'Foto')}</span><button class="rm" data-mrm="${esc(id)}" aria-label="Eintrag löschen">✕</button></div>`).join('')}</div>`:''}`},
   input:e=>{if(e.target.id==='mbt')txt=e.target.value},
   change:async e=>{if(e.target.id!=='mbi')return;const F=[...e.target.files].slice(0,4-photos.length);msg=F.length?'Fotos werden vorbereitet …':'';drawSheet();
    for(const f of F){try{photos.push(await shrink(f))}catch(x){}}msg='';drawSheet()},
