@@ -1,5 +1,5 @@
 // Immer zuerst die neueste Version aus dem Netz holen, offline auf die gespeicherte zurückfallen.
-const CACHE='kochbuch-v9';
+const CACHE='kochbuch-v10';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

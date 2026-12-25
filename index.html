@@ -416,7 +416,7 @@ function recipeView(id){
   ${base?`<div class="serv"><button id="minus" aria-label="Weniger Portionen">−</button><b>${p} ${p===1?'Portion':'Portionen'}</b><button id="plus" aria-label="Mehr Portionen">+</button></div>`:''}
   <ul class="ing">${I.map(i=>{if(i.h)return`<li class="h">${esc(i.h)}</li>`;const key=id+':'+(ii++);
    return`<li data-k="${esc(key)}" class="${checked.has(key)?'done':''}" role="checkbox" aria-checked="${checked.has(key)}" tabindex="0"><span class="box">✓</span><span class="am">${esc(amount(i,k))}</span><span>${esc(i.n)}</span></li>`}).join('')}</ul>
-  ${r.note?`<p class="note" style="margin-top:14px">${esc(r.note)}</p>`:''}${/^https:\/\//.test(r.src||'')?`<p class="note" style="margin-top:6px"><a href="${esc(r.src)}" target="_blank" rel="noopener">Zum Originalvideo ↗</a></p>`:''}
+  ${r.note?`<p class="note" style="margin-top:14px">${esc(r.note)}</p>`:''}${r.photoBy?`<p class="note" style="margin-top:6px;font-size:12px">Foto: ${esc(r.photoBy)}</p>`:''}${/^https:\/\//.test(r.src||'')?`<p class="note" style="margin-top:6px"><a href="${esc(r.src)}" target="_blank" rel="noopener">Zum Originalvideo ↗</a></p>`:''}
  </div><div>
   <h3>Zubereitung</h3>
   <ol class="steps">${S.map((s,n)=>{const key=id+':'+n;return`<li class="${stepDone.has(key)?'done':''}"><button class="n" data-s="${esc(key)}" aria-label="Schritt ${n+1} abhaken">${n+1}</button><div><p>${hl(s.t)}</p>${s.min?`<button class="tbtn" data-t="${s.min}" data-l="${esc(r.title)} · Schritt ${n+1}">⏱ Timer ${tm(s.min)}</button>`:''}</div></li>`}).join('')}</ol>
