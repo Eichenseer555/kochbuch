@@ -1,5 +1,168 @@
 [
 {
+"id": "brokkoli-haehnchen-pasta-p5b3",
+"title": "High-Protein Brokkoli-Hähnchen-Pasta",
+"cat": "Pasta",
+"level": "Einfach",
+"serves": 1,
+"prep": 10,
+"total": 20,
+"kcal": 755,
+"kh": 64,
+"draft": false,
+"photo": "brokkoli-haehnchen-pasta-p5b3.jpg",
+"created": 1798215460867,
+"ingr": "80 g Protein-Nudeln\nSalz\n200 g Brokkoli\n250 g Hähnchenbrust\nPfeffer\n1 TL Paprikapulver\n½ Zwiebel\nÖlspray\nFür die Soße:\n100 ml Cremefine 7 %\n50 g Frischkäse, light\n30 g Reibekäse, light",
+"steps": "Nudeln in Salzwasser nach Packungsangabe garen. Brokkoli in kleine Röschen teilen und die letzten 4 Min mitgaren. Abgießen und etwas Nudelwasser auffangen.\nHähnchen in Würfel schneiden und mit Salz, Pfeffer und Paprikapulver würzen. Zwiebel fein würfeln.\nPfanne mit Ölspray einsprühen und das Hähnchen 5 Min rundum anbraten. Zwiebel die letzten 2 Min mitbraten.\nCremefine und Frischkäse einrühren, Käse dazugeben und schmelzen lassen. Ist die Soße zu dick, etwas Nudelwasser dazugeben.\nNudeln und Brokkoli unterheben und abschmecken.",
+"note": "Von TikTok (@max_makros). Laut Video für die ganze Pfanne 754 kcal, 89 g Eiweiß und 64 g Kohlenhydrate. Im Video gab es nur die Mengen, die Schritte sind ergänzt.",
+"src": "https://www.tiktok.com/@max_makros/video/7708468508610383137",
+"tags": [
+"High Protein",
+"Abnehmen",
+"Hähnchen"
+],
+"shop": [
+[
+"Protein-Nudeln",
+80
+],
+[
+"Brokkoli",
+0.5
+],
+[
+"Hähnchenbrust",
+250
+],
+[
+"Zwiebel",
+0.5
+],
+[
+"Ölspray"
+],
+[
+"Cremefine (7 %)",
+100
+],
+[
+"Frischkäse (light)",
+50
+],
+[
+"Reibekäse (light)",
+30
+]
+],
+"illu": "pasta"
+},
+{
+"id": "ofen-kaesekartoffeln-k3s9",
+"title": "Ofen-Käsekartoffeln mit Skyr-Kräuter-Dip",
+"cat": "Hauptgericht",
+"level": "Einfach",
+"serves": 2,
+"prep": 10,
+"total": 50,
+"kcal": 495,
+"kh": 46,
+"draft": false,
+"photo": "ofen-kaesekartoffeln-k3s9.jpg",
+"photoBy": "Karen and Brad Emerson, CC BY 2.0, Wikimedia Commons (Beispielbild)",
+"created": 1798215460866,
+"ingr": "Für die Kartoffeln:\n500 g kleine Kartoffeln, festkochend\nÖlspray\nSalz\nPfeffer\n70 g Parmesan, gerieben\n75 g Reibekäse, light\nFür den Dip:\n200 g Skyr\n2 Knoblauchzehen\n½ Bund Petersilie\n½ Bund Schnittlauch\nSalz\nPfeffer",
+"steps": "Kartoffeln in kochendem Wasser 18 Min garen. Abgießen und halbieren.\nOfen auf 190 °C Umluft vorheizen. Ein Blech mit Backpapier auslegen und mit Ölspray einsprühen. Salz, Pfeffer, Parmesan und Light-Käse darauf verteilen.\nKartoffelhälften mit der Schnittfläche nach unten auf den Käse legen.\n28 Min backen, bis der Käse goldbraun und knusprig ist.\nInzwischen Knoblauch pressen, Kräuter fein hacken und mit Skyr, Salz und Pfeffer zum Dip verrühren.\nKartoffeln mit der Käsekruste nach oben anrichten und mit dem Dip servieren.",
+"tips": "Die Kartoffeln erst vom Blech lösen, wenn der Käse kurz abgekühlt ist, dann bleibt die Kruste dran.",
+"note": "Von TikTok (@robinfritz_fitness). Laut Video für das ganze Rezept 994 kcal, 74,7 g Eiweiß und 91,7 g Kohlenhydrate.",
+"tags": [
+"High Protein",
+"Ofengericht",
+"Vegetarisch"
+],
+"shop": [
+[
+"Kartoffeln (festkochend)",
+500
+],
+[
+"Parmesan",
+70
+],
+[
+"Reibekäse (light)",
+75
+],
+[
+"Ölspray"
+],
+[
+"Skyr",
+200
+],
+[
+"Knoblauch",
+2
+],
+[
+"Petersilie",
+0.5
+],
+[
+"Schnittlauch",
+0.5
+]
+],
+"illu": "plate"
+},
+{
+"id": "paprika-rahm-haehnchen-r6p2",
+"title": "Smokey Paprika-Rahm-Hähnchen mit Reis und Brokkoli",
+"cat": "Hauptgericht",
+"level": "Einfach",
+"serves": 2,
+"prep": 10,
+"total": 30,
+"kcal": 495,
+"kh": 41,
+"draft": true,
+"photo": "paprika-rahm-haehnchen-r6p2.jpg",
+"photoBy": "Atilla the Great, CC BY-SA 4.0, Wikimedia Commons (Beispielbild)",
+"created": 1798215460865,
+"ingr": "Dazu:\n100 g Reis (ergibt ca. 250 g gekocht)\nFür das Hähnchen:\n400 g Hähnchenbrust\n2 TL Paprikapulver, geräuchert\n1 TL Oregano, getrocknet\n1 TL Thymian, getrocknet\n1 EL Olivenöl\nSalz\nPfeffer\nFür die Soße:\n200 ml Hühnerbrühe\n100 g Crème fraîche, light\nZum Servieren:\n200 g Brokkoli",
+"steps": "Reis nach Packungsangabe kochen.\nHähnchen in mundgerechte Stücke schneiden. Mit 1 TL Paprikapulver, je der Hälfte von Oregano und Thymian, Olivenöl, Salz und Pfeffer mischen.\nIn einer heißen Pfanne 3 Min scharf anbraten. Es muss noch nicht durch sein, es gart später in der Soße weiter.\nBrühe zubereiten und das restliche Paprikapulver, Oregano und Thymian einrühren. Über das Hähnchen gießen, Crème fraîche dazugeben und umrühren.\nHitze herunterdrehen und die Soße 10 Min köcheln lassen. Inzwischen den Brokkoli in Salzwasser 5 Min garen.\nHähnchen mit Soße, Reis und Brokkoli servieren.",
+"tips": "Gut zum Vorkochen: Hält sich 3 Tage im Kühlschrank, als Mittag- oder Abendessen für die Woche.",
+"note": "Von TikTok (Charlie | Recipes). Laut Video 495 kcal und 53 g Eiweiß pro Portion. Die Mengen für Hähnchen, Brühe, Crème fraîche und Gewürze waren auf dem Screenshot nicht zu sehen, sie sind passend zu den Kalorien ergänzt.",
+"tags": [
+"High Protein",
+"Meal Prep",
+"Hähnchen"
+],
+"shop": [
+[
+"Reis"
+],
+[
+"Hähnchenbrust",
+400
+],
+[
+"Paprikapulver (geräuchert)"
+],
+[
+"Hühnerbrühe"
+],
+[
+"Crème fraîche (light)",
+100
+],
+[
+"Brokkoli",
+0.5
+]
+],
+"illu": "bowl"
+},
+{
 "id": "creamy-garlic-haehnchen-k7g2",
 "title": "Cremiges Knoblauch-Parmesan-Hähnchen mit Kartoffeln",
 "cat": "Hauptgericht",

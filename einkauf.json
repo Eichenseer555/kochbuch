@@ -276,5 +276,48 @@
 "m": "n",
 "p": 200,
 "w": "Packung|Packungen"
+},
+"Hühnerbrühe": {
+"s": "Konserven & Soßen",
+"m": "x"
+},
+"Crème fraîche (light)": {
+"s": "Kühlregal",
+"m": "n",
+"p": 150,
+"w": "Becher|Becher"
+},
+"Reibekäse (light)": {
+"s": "Kühlregal",
+"m": "n",
+"p": 200,
+"w": "Packung|Packungen"
+},
+"Ölspray": {
+"s": "Nudeln, Reis & Trockenware",
+"m": "x"
+},
+"Skyr": {
+"s": "Kühlregal",
+"m": "n",
+"p": 500,
+"w": "Becher|Becher"
+},
+"Schnittlauch": {
+"s": "Obst & Gemüse",
+"m": "n",
+"w": "Bund|Bund"
+},
+"Protein-Nudeln": {
+"s": "Nudeln, Reis & Trockenware",
+"m": "n",
+"p": 250,
+"w": "Packung|Packungen"
+},
+"Cremefine (7 %)": {
+"s": "Kühlregal",
+"m": "n",
+"p": 200,
+"w": "Packung|Packungen"
 }
 }
